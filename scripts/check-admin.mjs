@@ -7,9 +7,9 @@
  *
  *   node scripts/check-admin.mjs
  */
-import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { launchBrowser } from './lib/browser.mjs';
+import { wrangler } from './lib/wrangler.mjs';
 
 if (process.env.D1_REMOTE) {
   console.error('✗ refusing to run: this script creates and deletes real data and must not target a remote D1.');
@@ -17,7 +17,6 @@ if (process.env.D1_REMOTE) {
 }
 
 const BASE = process.env.BASE || 'http://localhost:4321';
-const EXEC = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 
 const devVars = readFileSync(new URL('../.dev.vars', import.meta.url), 'utf8');
 const passwordMatch = devVars.match(/ADMIN_PASSWORD="?([^"\n]*)"?/);
@@ -28,10 +27,9 @@ if (!passwordMatch) {
 const ADMIN_PASSWORD = passwordMatch[1].trim();
 
 function d1Query(sql) {
-  const out = execFileSync(
-    'npx',
-    ['wrangler', 'd1', 'execute', 'nctaj-menu', '--local', '--json', '--command', sql],
-    { cwd: new URL('..', import.meta.url), encoding: 'utf8' },
+  const out = wrangler(
+    ['d1', 'execute', 'nctaj-menu', '--local', '--json', '--command', sql],
+    { encoding: 'utf8' },
   );
   return JSON.parse(out)[0].results;
 }
@@ -46,7 +44,7 @@ const check = (name, pass, detail = '') => results.push({ name, pass, detail });
 // rendering. Every count here goes through evaluate instead.
 const count = (page, sel) => page.evaluate((s) => document.querySelectorAll(s).length, sel);
 
-const b = await chromium.launch({ executablePath: EXEC });
+const b = await launchBrowser();
 const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
 ctx.on('dialog', (d) => d.accept());
 const p = await ctx.newPage();

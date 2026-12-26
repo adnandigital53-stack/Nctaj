@@ -7,18 +7,16 @@
  *
  *   node scripts/check-behaviour.mjs
  */
-import { chromium } from 'playwright';
-import { execFileSync } from 'node:child_process';
+import { launchBrowser } from './lib/browser.mjs';
+import { wrangler } from './lib/wrangler.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4321';
-const EXEC = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 const D1_MODE = process.env.D1_REMOTE ? '--remote' : '--local';
 
 function d1Query(sql) {
-  const out = execFileSync(
-    'npx',
-    ['wrangler', 'd1', 'execute', 'nctaj-menu', D1_MODE, '--json', '--command', sql],
-    { cwd: new URL('..', import.meta.url), encoding: 'utf8' },
+  const out = wrangler(
+    ['d1', 'execute', 'nctaj-menu', D1_MODE, '--json', '--command', sql],
+    { encoding: 'utf8' },
   );
   return JSON.parse(out)[0].results;
 }
@@ -51,7 +49,7 @@ const check = (name, pass, detail = '') => results.push({ name, pass, detail });
 // every `.item` count in this file goes through `evaluate` instead.
 const count = (page, sel) => page.evaluate((s) => document.querySelectorAll(s).length, sel);
 
-const b = await chromium.launch({ executablePath: EXEC });
+const b = await launchBrowser();
 
 // ---- menu filter ----
 let ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });

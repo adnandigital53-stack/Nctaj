@@ -10,10 +10,10 @@
  * `wrangler login` or CLOUDFLARE_API_TOKEN):
  *   node scripts/seed-db.mjs --remote
  */
-import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { wrangler } from './lib/wrangler.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const mode = process.argv.includes('--remote') ? '--remote' : '--local';
@@ -38,10 +38,9 @@ for (const c of menu.categories) {
     const localPath = path.join(ROOT, 'src/assets/menu', `${item.photo}.jpg`);
     const key = `menu/${item.photo}.jpg`;
     try {
-      execFileSync(
-        'npx',
-        ['wrangler', 'r2', 'object', 'put', `nctaj-menu-images/${key}`, '--file', localPath, mode],
-        { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] },
+      wrangler(
+        ['r2', 'object', 'put', `nctaj-menu-images/${key}`, '--file', localPath, mode],
+        { stdio: ['ignore', 'ignore', 'inherit'] },
       );
       uploadedKeys.add(item.photo);
       uploaded++;
@@ -74,8 +73,7 @@ writeFileSync(sqlPath, lines.join('\n') + '\n');
 
 const itemCount = menu.categories.reduce((n, c) => n + c.items.length, 0);
 console.log(`\nSeeding D1 (${mode}): ${menu.categories.length} categories, ${itemCount} items...`);
-execFileSync('npx', ['wrangler', 'd1', 'execute', 'nctaj-menu', mode, '--file', sqlPath], {
-  cwd: ROOT,
+wrangler(['d1', 'execute', 'nctaj-menu', mode, '--file', sqlPath], {
   stdio: 'inherit',
 });
 unlinkSync(sqlPath);

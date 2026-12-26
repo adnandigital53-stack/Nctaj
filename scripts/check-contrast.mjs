@@ -6,14 +6,13 @@
  *   node scripts/check-contrast.mjs            # against astro preview
  *   BASE=http://localhost:4321 node scripts/...
  */
-import { chromium } from 'playwright';
+import { launchBrowser } from './lib/browser.mjs';
 import { checkPageContrast } from './lib/contrast.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4321';
-const EXEC = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 const PAGES = ['/', '/menu', '/order', '/about', '/contact'];
 
-const browser = await chromium.launch({ executablePath: EXEC });
+const browser = await launchBrowser();
 const page = await browser.newPage();
 const failures = [];
 

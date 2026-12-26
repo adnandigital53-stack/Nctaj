@@ -90,6 +90,9 @@ npm run check:admin        # admin double-submit guard, toasts, login — MUTATE
 npm run check:admin-a11y   # WCAG AA + mobile checks for /admin/* — read-only
 ```
 
+First time on a machine: `npx playwright install chromium`. Set `CHROMIUM_PATH` to
+use a different browser binary.
+
 All five run against a **running dev or preview server** (`npm run dev` or
 `npm run preview` in another terminal). `check:admin` and `check:admin-a11y`
 also need `ADMIN_PASSWORD` in `.dev.vars` to log in, and both refuse to run
